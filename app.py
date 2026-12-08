@@ -17,5 +17,5 @@ requerir_acceso("Otras localidades")
 navegacion = st.navigation([
     st.Page("alerta.py", title="Alerta por localidad", icon="🔔", default=True),
     st.Page("visor.py", title="Nueva localidad", icon="🗺️"),
-])
+], position="top")  # menú arriba: la app no tiene barra lateral
 navegacion.run()

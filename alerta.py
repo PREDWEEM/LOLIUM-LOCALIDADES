@@ -43,19 +43,22 @@ except (TypeError, ValueError):
     punto = None
 inicial = "punto" if punto else _q.get("loc")
 idx = next((i for i, x in enumerate(locs) if x["id"] == inicial), 0)
-st.sidebar.markdown("## 📍 Localidad")
-loc = st.sidebar.selectbox("Localidad", locs, index=idx, format_func=lambda x: x["nombre"], label_visibility="collapsed")
+# sin barra lateral: la cabecera va arriba (se completa cuando se conoce la localidad) y el selector debajo
+cabecera = st.container()
+c_loc, c_mapa = st.columns([2, 3])
+loc = c_loc.selectbox("📍 Localidad", locs, index=idx, format_func=lambda x: x["nombre"])
 if loc["id"] != "punto":
     for _k in ("lat", "lon", "nombre"):
         if _k in st.query_params:
             del st.query_params[_k]
     st.query_params["loc"] = loc["id"]
 
-pagina.encabezado(f"🌾 PREDWEEM LOLIUM — {loc['nombre'].upper()} · prueba", "PREDWEEM Lolium — localidades")
+with cabecera:
+    pagina.encabezado(f"🌾 PREDWEEM LOLIUM — {loc['nombre'].upper()} · prueba", "PREDWEEM Lolium — localidades")
 st.caption(f"Web de prueba: alerta para localidades sin app propia · {L.CONFIANZA.get(loc.get('confianza'), '')} · "
            f"lat {loc['lat']:.4f}, lon {loc['lon']:.4f} · clima ERA5-Land + ECMWF IFS (Open-Meteo).")
 parametros = pagina.barra_lateral(BASE, loc["nombre"])
-with st.sidebar.expander("Mapa de localidades"):
+with c_mapa.expander("🗺️ Mapa de localidades"):
     pts = pd.DataFrame([{"lat": x["lat"], "lon": x["lon"], "color": "#dc2626" if x["id"] == loc["id"] else "#1d4ed8"} for x in locs]
                        + [{"lat": s["lat"], "lon": s["lon"], "color": "#9ca3af"} for s in datos["sitios_calibrados"]])
     st.map(pts, color="color", size=3500, zoom=5)
