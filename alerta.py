@@ -8,6 +8,7 @@ import pandas as pd
 import streamlit as st
 
 import clima_openmeteo as clima
+import clima_tt
 import localidades as L
 from acceso_predweem import mostrar_sesion
 from lolium_comun import pagina
@@ -23,6 +24,12 @@ def _clima_guardado(ruta: str, modificado: float, anio: int):  # noqa: ARG001  (
 @st.cache_data(ttl=3 * 3600, show_spinner="Bajando el clima de Open-Meteo…")
 def _clima(lat: float, lon: float, anio: int) -> pd.DataFrame:
     return clima.campania(lat, lon, anio)
+
+
+@st.cache_data(ttl=30 * 24 * 3600, show_spinner="Calculando el clima histórico del punto (ERA5 2011–2025)…")
+def _tt_punto(lat: float, lon: float):
+    r = clima_tt.calcular(lat, lon)
+    return r["tt"] if r else None
 
 
 datos = L.cargar()
@@ -78,7 +85,19 @@ if meteo is not None and meteo.empty:
     st.warning(f"Open-Meteo no devolvió datos de clima para {loc['nombre']} en {anio} (ni ERA5-Land ni ERA5). Probá de nuevo "
                "en unos minutos.")
 if meteo is not None and not meteo.empty:
-    os.environ["LOLIUM_ALERTA_PARAMS"] = str(BASE / loc.get("parametros", L.PARAMS_REGIONAL))
+    _params = BASE / loc.get("parametros", L.PARAMS_REGIONAL)
+    # clima histórico propio del punto para proyectar la ventana del graminicida (si no, el de Bordenave)
+    try:
+        _tt = clima_tt.guardado(loc) if loc["id"] != "punto" else None
+        _tt = _tt or _tt_punto(loc["lat"], loc["lon"])
+    except Exception:  # noqa: BLE001
+        _tt = None
+    if _tt:
+        _params = clima_tt.params_con_clima(_params, loc["nombre"], _tt)
+        st.caption(f"Ventana del graminicida proyectada con el clima histórico del punto (ERA5 {clima_tt.DESDE}–{clima_tt.HASTA}).")
+    else:
+        st.caption("No se pudo calcular el clima histórico del punto: la ventana del graminicida se proyecta con el de Bordenave.")
+    os.environ["LOLIUM_ALERTA_PARAMS"] = str(_params)
     try:
         from lolium_comun import alerta_lolmu as _al
         from lolium_comun import visualizacion_alerta_lolmu as _vis
