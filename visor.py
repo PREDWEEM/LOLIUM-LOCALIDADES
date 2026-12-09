@@ -10,6 +10,7 @@ import pandas as pd
 import streamlit as st
 
 import clima_openmeteo as clima
+import clima_tt
 import localidades as L
 from mapa import mapa_dblclick
 from acceso_predweem import mostrar_sesion
@@ -55,6 +56,12 @@ def _tipico_sitios() -> dict:
 
 
 @st.cache_data(ttl=3 * 3600, show_spinner=False)
+@st.cache_data(ttl=30 * 24 * 3600, show_spinner="Calculando el clima histórico del punto (ERA5 2011–2025)…")
+def _tt_punto(lat: float, lon: float):
+    r = clima_tt.calcular(lat, lon)
+    return r["tt"] if r else None
+
+
 def _campania(lat: float, lon: float, anio: int) -> pd.DataFrame:
     return clima.campania(lat, lon, anio)
 
@@ -159,8 +166,15 @@ if st.toggle("Mostrar la alerta con la calibración regional", key="v_prev"):
             st.warning(f"Open-Meteo no devolvió datos de clima para este punto en {anio} (ni ERA5-Land ni ERA5). Probá de nuevo "
                        "en unos minutos o con otra campaña.")
         else:
+            _nombre_prev = nombre or "Punto nuevo"
+            _tt = _tt_punto(round(float(lat), 4), round(float(lon), 4))
+            if _tt:
+                os.environ["LOLIUM_ALERTA_PARAMS"] = str(clima_tt.params_con_clima(BASE / L.PARAMS_REGIONAL, _nombre_prev, _tt))
+                importlib.reload(_al)
+                importlib.reload(_vis)
+                st.caption(f"Ventana del graminicida proyectada con el clima histórico del punto (ERA5 {clima_tt.DESDE}–{clima_tt.HASTA}).")
             _vis.mostrar_alerta_lolmu(met, tope_hasta_ultimo_cero=True, curva_desde_ultimo_cero=True, curva_tiempo_termico=True,
-                                      localidad=nombre or "Punto nuevo",
+                                      localidad=_nombre_prev,
                                       nota_sitio="**Vista previa del visor:** calibración regional, sin conteos locales.")
     except Exception as e:  # noqa: BLE001
         st.error(f"No se pudo calcular la vista previa: {e}")

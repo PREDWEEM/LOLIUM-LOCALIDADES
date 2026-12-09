@@ -61,3 +61,16 @@ Coronel Suárez y Necochea) son de prueba.
 `python -m pytest -q tests` (clima y PR con Open-Meteo y GitHub simulados).
 
 Copyright © 2026 Guillermo R. Chantre / PREDWEEM. Todos los derechos reservados.
+
+## Clima histórico de cada punto (ventana del graminicida)
+
+La ventana del graminicida de barbecho (600–800 °Cd desde las primeras plántulas) suma el tiempo térmico del clima
+registrado y, de ahí en adelante, el tiempo térmico diario medio de cada día del año. Cada punto usa el suyo:
+`clima_tt.py` lo calcula con ERA5-Land/ERA5 (Open-Meteo) 2011–2025 en el punto, con el tiempo térmico de la app (base 2,
+óptima 20, crítica 30 °C), media por día del año suavizada 15 días.
+
+- Localidades de `localidades.json`: lo guarda el workflow `clima_tipico.yml` en `clima/tt_<id>.json` (solo las que
+  faltan o cambiaron de lugar).
+- Punto elegido en la web o en «Nueva localidad»: se calcula en vivo la primera vez (unos segundos) y queda en caché.
+- Si no se puede calcular, se usa el de Bordenave (NH0343) y la página lo avisa.
+
