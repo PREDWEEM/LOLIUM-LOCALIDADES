@@ -1,0 +1,72 @@
+{
+ "descripcion": "Clima típico de enero a abril (ERA5-Land, Open-Meteo): temperatura media (°C), lluvia (mm) y días con >= 20 mm en 5 días; promedio de las campañas desde-hasta completas.",
+ "desde": 2011,
+ "hasta": 2025,
+ "calculado": "2026-12-09 17:35",
+ "sitios": {
+  "Bordenave": {
+   "lat": -37.7617,
+   "lon": -63.0837,
+   "tmed": 19.92,
+   "lluvia": 291.95,
+   "dias_pulso": 23.73,
+   "anios": 15
+  },
+  "Lartigau": {
+   "lat": -38.6166,
+   "lon": -61.7,
+   "tmed": 20.04,
+   "lluvia": 268.51,
+   "dias_pulso": 20.27,
+   "anios": 15
+  },
+  "Tres Arroyos": {
+   "lat": -38.45,
+   "lon": -60.2763,
+   "tmed": 19.43,
+   "lluvia": 295.57,
+   "dias_pulso": 25.67,
+   "anios": 15
+  },
+  "Azul": {
+   "lat": -36.87,
+   "lon": -59.89,
+   "tmed": 19.24,
+   "lluvia": 341.49,
+   "dias_pulso": 29.8,
+   "anios": 15
+  },
+  "Olavarría": {
+   "lat": -36.8799,
+   "lon": -60.216,
+   "tmed": 19.19,
+   "lluvia": 333.78,
+   "dias_pulso": 26.67,
+   "anios": 15
+  },
+  "Balcarce": {
+   "lat": -37.7664,
+   "lon": -58.2999,
+   "tmed": 18.49,
+   "lluvia": 308.69,
+   "dias_pulso": 28.4,
+   "anios": 15
+  },
+  "Pergamino": {
+   "lat": -33.9443,
+   "lon": -60.5745,
+   "tmed": 21.5,
+   "lluvia": 386.77,
+   "dias_pulso": 34.4,
+   "anios": 15
+  },
+  "San Pedro": {
+   "lat": -33.7328,
+   "lon": -59.7965,
+   "tmed": 22.16,
+   "lluvia": 388.39,
+   "dias_pulso": 32.8,
+   "anios": 15
+  }
+ }
+}
